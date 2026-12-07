@@ -5,7 +5,7 @@ public class Node implements Comparable<Node> {
     Node left, right;
 
     // leaf constructor
-    Node (long freq, long sym) {
+    Node (long sym,long freq) {
         this.freq = freq;
         this.sym = sym;
         this.left = null;

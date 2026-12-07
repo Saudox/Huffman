@@ -7,7 +7,7 @@ import java.util.PriorityQueue;
 public class HuffmanTree {
 
     private final Node root;
-    private final HashMap<Long, String> code;
+    private final HashMap<Long, Code> code;
 
 
     // compressing constructor
@@ -16,10 +16,10 @@ public class HuffmanTree {
         this.root = buildTree(freqMap);
         if(root != null) {
             if(root.isLeaf()) {
-                this.code.put(root.getSymbol(), "0");
+                this.code.put(root.getSymbol(), new Code(0L, 1));
             }
             else{
-                generateCode(root, new StringBuilder());
+                generateCode(root, 0L, 0);
             }
         }
     }
@@ -49,26 +49,19 @@ public class HuffmanTree {
         return pq.poll();
     }
 
-    private void generateCode(Node cur, StringBuilder sb) {
+    private void generateCode(Node cur, long bits, int len) {
         if(cur.isLeaf()) {
-            this.code.put(cur.getSymbol(), sb.toString());
+            this.code.put(cur.getSymbol(), new Code(bits, len));
             return;
         }
-
-        //basic backtracking ( do, recurse , undo )
-        sb.append('0');
-        generateCode(cur.getLeft(), sb);
-        sb.deleteCharAt(sb.length()-1);
-
-        sb.append('1');
-        generateCode(cur.getRight(), sb);
-        sb.deleteCharAt(sb.length()-1);
+        generateCode(cur.getLeft(), (bits<<1) , len+1);
+        generateCode(cur.getRight(), (bits<<1)|1, len+1 );
     }
 
     public Node getRoot() {
         return root;
     }
-    public HashMap<Long, String> getCode() {
+    public HashMap<Long, Code> getCode() {
         return code;
     }
 }
