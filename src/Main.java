@@ -1,30 +1,56 @@
-import tree.Code;
-import tree.HuffmanTree;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 
-public static void main(String[] args) throws IOException {
+public class Main {
+    private static final String ID = "23010199";
 
-    long start = System.nanoTime();
-    HashMap<Long, Long>  hashMap = FileImport.getByteFreq("gbbct10_old.seq", 2);
-    HuffmanTree huffmanTree = new HuffmanTree(hashMap);
-    HashMap<Long, Code> codes = huffmanTree.getCode();
-    long elapsedMs = (System.nanoTime() - start) / 1_000_000;
+    public static void main(String[] args) throws IOException {
+        if (args.length < 2) {
+            System.out.println("Usage:");
+            System.out.println("  Compress:   java -jar huffman_" + ID + ".jar c <file_path> <n>");
+            System.out.println("  Decompress: java -jar huffman_" + ID + ".jar d <file_path>");
+            return;
+        }
 
-    System.out.println("Unique symbols: " + hashMap.size());
-    System.out.println("Time taken: " + elapsedMs + " ms");
+        String mode = args[0];
+        Path inputPath = Path.of(args[1]).toAbsolutePath();
+        Path parentDir = inputPath.getParent();
+        String fileName = inputPath.getFileName().toString();
 
-    long totalSymbols=0;
-    long totalBits=0;
-    for (Map.Entry<Long, Long> entry : hashMap.entrySet()) {
-        long symbol = entry.getKey();
-        long freq = entry.getValue();
+        if (mode.equals("c")) {
+            if (args.length < 3) {
+                System.out.println("put n for compression :D");
+                return;
+            }
+            int n = Integer.parseInt(args[2]);
+            Path outPath = parentDir.resolve(ID + "." + n + "." + fileName + ".hc");
 
-        Code codeword = codes.get(symbol);
-        //System.out.printf("Symbol %d -> freq: %d | code: %s%n", symbol, freq, codeword);
-        totalSymbols += freq;
-        totalBits += freq * codeword.len();
+            long start = System.nanoTime();
+            HuffmanCompressor.saveFileToDisk(inputPath.toString(), outPath.toString(), n);
+            long elapsedMs = (System.nanoTime() - start) / 1_000_000;
+
+            long origSize = Files.size(inputPath);
+            long compSize = Files.size(outPath);
+            double ratio = (origSize == 0) ? 0.0 : (compSize * 100.0) / origSize;
+
+            System.out.printf("Compression Ratio: %.2f%%%n", ratio);
+            System.out.printf("Compression Time: %d ms%n", elapsedMs);
+
+        } else if (mode.equals("d")) {
+            String baseName = fileName.endsWith(".hc")
+                    ? fileName.substring(0, fileName.length() - 3)
+                    : fileName;
+            Path outPath = parentDir.resolve("extracted." + baseName);
+
+            long start = System.nanoTime();
+            HuffmanDecompressor.readToDecompress(inputPath.toString(), outPath.toString());
+            long elapsedMs = (System.nanoTime() - start) / 1_000_000;
+
+            System.out.printf("Decompression Time: %d ms%n", elapsedMs);
+
+        } else {
+            System.out.println("Invalid bro, use 'c' or 'd'.");
+        }
     }
-
-    System.out.println("Total symbols read: " + totalSymbols);
-    System.out.println("Total compressed bits: " + totalBits);
-
 }

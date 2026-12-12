@@ -1,20 +1,23 @@
 package tree;
 
+import java.nio.ByteBuffer;
+
 public class Node implements Comparable<Node> {
-    long freq, sym;
+    long freq;
+    private ByteBuffer symbol;
     Node left, right;
 
     // leaf constructor
-    Node (long sym,long freq) {
+    public Node(ByteBuffer symbol, long freq) {
+        this.symbol = symbol;
         this.freq = freq;
-        this.sym = sym;
         this.left = null;
         this.right = null;
     }
 
     // internal constructor
-    Node (Node left, Node right) {
-        this.sym = 0;
+    public Node (Node left, Node right) {
+        this.symbol = null;
         this.freq = left.freq + right.freq;
         this.left = left;
         this.right = right;
@@ -24,8 +27,8 @@ public class Node implements Comparable<Node> {
         return left == null && right == null;
     }
 
-    public long getSymbol() {
-        return sym;
+    public ByteBuffer getSymbol() {
+        return symbol;
     }
     public long getFreq() {
         return freq;

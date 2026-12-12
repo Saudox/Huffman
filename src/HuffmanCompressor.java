@@ -1,10 +1,9 @@
 import tree.Code;
 import tree.HuffmanTree;
-
-import java.io.FileInputStream;
-import java.io.FileOutputStream;
-import java.io.IOException;
+import tree.Node;
+import java.io.*;
 import java.util.HashMap;
+import java.nio.ByteBuffer;
 
 public class HuffmanCompressor {
 
@@ -12,25 +11,34 @@ public class HuffmanCompressor {
 
     public static void saveFileToDisk(String inFilePath, String outFilePath, int n) throws IOException {
         byte[] inBuffer = new byte[BUFFSIZE];
+        ByteBuffer view = ByteBuffer.wrap(inBuffer);
         byte[] outBuffer = new byte[BUFFSIZE];
 
-        HashMap<Long, Long>  freqMap = FileImport.getByteFreq(inFilePath, n);
+        HashMap<ByteBuffer, Long>  freqMap = FileImport.getByteFreq(inFilePath, n);
         HuffmanTree huffmanTree = new HuffmanTree(freqMap);
-        HashMap<Long, Code> codes = huffmanTree.getCode();
+        HashMap<ByteBuffer, Code> codes = huffmanTree.getCode();
 
-        try (FileInputStream inFileStream = new  FileInputStream(inFilePath);FileOutputStream outFileStream = new FileOutputStream(outFilePath)) {
+        int readLimit = (BUFFSIZE/n)*n;
+
+        long totalFileLen = new File(inFilePath).length();
+        long totalSymbols = totalFileLen/n;
+        int leftOverCount = (int) (totalFileLen%n);
+        byte[] leftOverBuffer = new byte[leftOverCount];
+
+        try (FileInputStream inFileStream = new  FileInputStream(inFilePath);DataOutputStream outFileStream = new DataOutputStream(new BufferedOutputStream(new FileOutputStream(outFilePath), BUFFSIZE))) {
             int bytesRead;
             long packedByte=0;
             int curCntInPackedByte = 0;
             int curPosOfOutBuffer = 0;
-            while( (bytesRead = inFileStream.readNBytes(inBuffer, 0, BUFFSIZE)) != 0){
-                for(int i = 0; i+n <= bytesRead;){ // will save leftovers as they are
-                    long unsignedPacking=0L;
-                    for(int j=0;j<n;j++){
-                        unsignedPacking = (unsignedPacking << 8) | (inBuffer[i] & 0xFFL);
-                        i++;
-                    }
-                    Code c = codes.get(unsignedPacking);
+
+            writeHeader(outFileStream, n, totalSymbols, leftOverCount, huffmanTree.getRoot());
+
+            while( (bytesRead = inFileStream.readNBytes(inBuffer, 0, readLimit)) != 0){
+                int i=0;
+                for(; i+n <= bytesRead; i += n){ // will save leftovers as they are
+                    view.clear().position(i).limit(i + n);
+                    Code c = codes.get(view);
+
                     packedByte = (packedByte << c.len() ) | c.bits();
                     curCntInPackedByte += c.len();
                     while(curCntInPackedByte >= 8){
@@ -43,6 +51,11 @@ public class HuffmanCompressor {
                         }
                     }
                 }
+
+                if (i < bytesRead) {
+                    System.arraycopy(inBuffer, i, leftOverBuffer, 0, bytesRead - i);
+                }
+
             }
             if (curCntInPackedByte > 0) {
                 outBuffer[curPosOfOutBuffer] = (byte) (packedByte << (8 - curCntInPackedByte));
@@ -52,8 +65,36 @@ public class HuffmanCompressor {
             if (curPosOfOutBuffer > 0) {
                 outFileStream.write(outBuffer, 0, curPosOfOutBuffer);
             }
+
+            if(leftOverCount > 0){
+                outFileStream.write(leftOverBuffer);
+            }
+
         }
     }
 
 
+    public static void writeHeader(DataOutputStream outFileStream, int n, long totalSymbols, int leftOverCount, Node root) throws IOException {
+        outFileStream.writeInt(n);
+        outFileStream.writeLong(totalSymbols);
+        outFileStream.writeInt(leftOverCount);
+
+        // for files less than n bytes long
+        if(root==null){
+            return;
+        }
+
+        writeTree(root,outFileStream);
+    }
+
+    private static void writeTree(Node node, DataOutputStream out) throws IOException {
+        if (node.isLeaf()) {
+            out.writeByte(1);
+            out.write(node.getSymbol().array());
+            return;
+        }
+        out.writeByte(0);
+        writeTree(node.getLeft(), out);
+        writeTree(node.getRight(), out);
+    }
 }

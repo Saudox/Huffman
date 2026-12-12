@@ -1,5 +1,5 @@
 package tree;
-
+import java.nio.ByteBuffer;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.PriorityQueue;
@@ -7,11 +7,11 @@ import java.util.PriorityQueue;
 public class HuffmanTree {
 
     private final Node root;
-    private final HashMap<Long, Code> code;
+    private final HashMap<ByteBuffer, Code> code;
 
 
     // compressing constructor
-    public HuffmanTree(HashMap<Long, Long> freqMap) {
+    public HuffmanTree(HashMap<ByteBuffer, Long> freqMap) {
         this.code = new HashMap<>();
         this.root = buildTree(freqMap);
         if(root != null) {
@@ -30,13 +30,13 @@ public class HuffmanTree {
         this.code = new HashMap<>();
     }
 
-    private Node buildTree(HashMap<Long, Long> freqMap) {
+    private Node buildTree(HashMap<ByteBuffer, Long> freqMap) {
         if(freqMap.isEmpty()) {
             return null;
         }
 
         PriorityQueue<Node> pq = new PriorityQueue<>();
-        for (Map.Entry<Long, Long> entry : freqMap.entrySet()) {
+        for (Map.Entry<ByteBuffer, Long> entry : freqMap.entrySet()) {
             pq.add(new Node(entry.getKey(), entry.getValue()));
         }
 
@@ -61,7 +61,7 @@ public class HuffmanTree {
     public Node getRoot() {
         return root;
     }
-    public HashMap<Long, Code> getCode() {
+    public HashMap<ByteBuffer, Code> getCode() {
         return code;
     }
 }
