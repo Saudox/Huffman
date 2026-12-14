@@ -10,19 +10,33 @@ public class HuffmanCompressor {
     private final static int BUFFSIZE = 1024 * 64;
 
     public static void saveFileToDisk(String inFilePath, String outFilePath, int n) throws IOException {
-        byte[] inBuffer = new byte[BUFFSIZE];
-        ByteBuffer view = ByteBuffer.wrap(inBuffer);
-        byte[] outBuffer = new byte[BUFFSIZE];
+        long totalFileLen = new File(inFilePath).length();
+        long totalSymbols = totalFileLen / n;
+        int leftOverCount = (int) (totalFileLen % n);
+
+        if (totalSymbols == 0) {
+            try (FileInputStream in = new FileInputStream(inFilePath);
+                 DataOutputStream out = new DataOutputStream(new BufferedOutputStream(new FileOutputStream(outFilePath), BUFFSIZE))) {
+                writeHeader(out, n, 0, leftOverCount, null);
+                byte[] buf = new byte[BUFFSIZE];
+                int bytesRead;
+                while ((bytesRead = in.read(buf)) != -1) {
+                    out.write(buf, 0, bytesRead);
+                }
+            }
+            return;
+        }
 
         HashMap<ByteBuffer, Long>  freqMap = FileImport.getByteFreq(inFilePath, n);
         HuffmanTree huffmanTree = new HuffmanTree(freqMap);
         HashMap<ByteBuffer, Code> codes = huffmanTree.getCode();
 
-        int readLimit = (BUFFSIZE/n)*n;
+        int inBufSize = Math.max(BUFFSIZE, n);
+        int readLimit = (inBufSize / n) * n;
+        byte[] inBuffer = new byte[inBufSize];
+        ByteBuffer view = ByteBuffer.wrap(inBuffer);
+        byte[] outBuffer = new byte[BUFFSIZE];
 
-        long totalFileLen = new File(inFilePath).length();
-        long totalSymbols = totalFileLen/n;
-        int leftOverCount = (int) (totalFileLen%n);
         byte[] leftOverBuffer = new byte[leftOverCount];
 
         try (FileInputStream inFileStream = new  FileInputStream(inFilePath);DataOutputStream outFileStream = new DataOutputStream(new BufferedOutputStream(new FileOutputStream(outFilePath), BUFFSIZE))) {

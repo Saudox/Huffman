@@ -52,10 +52,12 @@ public class HuffmanDecompressor {
             if (curPos > 0) {
                 out.write(outBuffer, 0, curPos);
             }
-
             if (leftOverCount > 0) {
-                byte[] leftovers = in.readNBytes(leftOverCount);
-                out.write(leftovers);
+                byte[] buf = new byte[BUFFSIZE];
+                int bytesRead;
+                while ((bytesRead = in.read(buf)) != -1) {
+                    out.write(buf, 0, bytesRead);
+                }
             }
         }
 
@@ -72,6 +74,11 @@ public class HuffmanDecompressor {
     }
 
     private static int writeSymbol(byte[] sym, byte[] outBuffer, int outPos, OutputStream out) throws IOException {
+        if (sym.length > outBuffer.length) {
+            if (outPos > 0) out.write(outBuffer, 0, outPos);
+            out.write(sym);
+            return 0;
+        }
         if (outPos + sym.length > outBuffer.length) {
             out.write(outBuffer, 0, outPos);
             outPos = 0;

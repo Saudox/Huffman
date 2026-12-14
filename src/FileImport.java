@@ -1,3 +1,4 @@
+import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.util.Arrays;
@@ -10,8 +11,13 @@ public class FileImport {
 
     public static HashMap<ByteBuffer, Long> getByteFreq(String filePath, int n) throws IOException {
         HashMap<ByteBuffer, Long> hashMap = new HashMap<>();
-        int readLimit = (BUFFSIZE / n) * n;
-        byte[] buffer = new byte[BUFFSIZE];
+        long fileLen = new File(filePath).length();
+        // file doesn't even have one symbol to hash, all bytes are leftovers
+        if (fileLen < n) return hashMap;
+        // to handle if n is bigger than the BUFFSIZE declared above 
+        int bufferSize = Math.max(BUFFSIZE, n);
+        int readLimit = (bufferSize / n) * n;
+        byte[] buffer = new byte[bufferSize];
 
         if (n <= 3) {
             long[] freq = new long[1 << (n * 8)];
