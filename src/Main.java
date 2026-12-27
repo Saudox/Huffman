@@ -3,13 +3,11 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 
 public class Main {
-    private static final String ID = "23010199";
-
     public static void main(String[] args) throws IOException {
         if (args.length < 2) {
             System.out.println("Usage:");
-            System.out.println("  Compress:   java -jar huffman_" + ID + ".jar c <file_path> <n>");
-            System.out.println("  Decompress: java -jar huffman_" + ID + ".jar d <file_path>");
+            System.out.println("  Compress:   java -cp out Main c <file_path> <n>");
+            System.out.println("  Decompress: java -cp out Main d <file_path>");
             return;
         }
 
@@ -20,11 +18,18 @@ public class Main {
 
         if (mode.equals("c")) {
             if (args.length < 3) {
-                System.out.println("put n for compression :D");
+                System.out.println("Specify the number of bytes per symbol.");
                 return;
             }
-            int n = Integer.parseInt(args[2]);
-            Path outPath = parentDir.resolve(ID + "." + n + "." + fileName + ".hc");
+            int n;
+            try {
+                n = Integer.parseInt(args[2]);
+                if (n < 1) throw new NumberFormatException();
+            } catch (NumberFormatException e) {
+                System.err.println("Symbol size must be a positive integer.");
+                return;
+            }
+            Path outPath = parentDir.resolve(n + "." + fileName + ".hc");
 
             long start = System.nanoTime();
             HuffmanCompressor.saveFileToDisk(inputPath.toString(), outPath.toString(), n);
@@ -50,7 +55,7 @@ public class Main {
             System.out.printf("Decompression Time: %d ms%n", elapsedMs);
 
         } else {
-            System.out.println("Invalid bro, use 'c' or 'd'.");
+            System.out.println("Use 'c' to compress or 'd' to decompress.");
         }
     }
 }
