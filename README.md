@@ -1,5 +1,7 @@
 # Huffman compression
 
+[Compress text and download a .hc archive in your browser](https://saudox.github.io/Huffman/)
+
 This Java compressor treats a block of `n` bytes as one symbol. With `n = 1` it counts individual bytes. With `n = 2` it counts pairs, which can capture repeated patterns at the cost of a larger tree.
 
 ## Round trip

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Huffman compression · Saudox</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="demo.js"></script>
+</head>
+<body>
+<main>
+  <nav><a href="https://github.com/Saudox">← Saudox</a><a href="https://github.com/Saudox/Huffman">Source on GitHub ↗</a></nav>
+  <header>
+    <h1>Huffman compression<span>.</span></h1>
+    <p>Type a message and change the number of bytes per symbol. Watch the codebook and archive size change as you type. Everything stays in your browser.</p>
+  </header>
+<section>
+    <div class="line">
+      <label class="label" for="text">UTF-8 input</label>
+      <div class="controls"><button id="repeat">Repeated text</button><button id="short">Short text</button></div>
+    </div>
+    <textarea id="text" rows="3" maxlength="4096" spellcheck="false"></textarea>
+    <div class="line">
+      <div class="controls" role="group" aria-label="Bytes per symbol">
+        <button data-n="1">1 byte</button><button data-n="2">2 bytes</button><button data-n="3">3 bytes</button><button data-n="4">4 bytes</button>
+      </div>
+      <a id="save" class="button" download="message.txt.hc">Download .hc ↓</a>
+    </div>
+  </section>
+  <section>
+    <h2 id="summary" aria-live="polite"></h2>
+    <div class="strip" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div id="key"></div>
+    <p id="note"></p>
+  </section>
+  <section>
+    <div class="line"><h2>Codebook</h2><span class="label" id="count"></span></div>
+    <p>Blocks are shown in hex. The most frequent blocks appear first.</p>
+    <table><thead><tr><th>Bytes</th><th>Count</th><th>Code</th></tr></thead><tbody></tbody></table>
+    <p>To restore the text, use the Java decoder with <code>java -cp out Main d message.txt.hc</code>.</p>
+  </section>
+  <noscript>Enable JavaScript for the interactive demo.</noscript>
+</main>
+</body>
+</html>
